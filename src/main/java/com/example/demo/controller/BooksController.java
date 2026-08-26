@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.demo.request.CreateBookRequest;
 import com.example.demo.request.FiltersRequest;
 import com.example.demo.response.BooksResponse;
+import com.example.demo.response.PagedResponse;
 import com.example.demo.response.Response;
 import com.example.demo.service.BooksService;
 import com.example.demo.utils.ApiResponse;
@@ -39,9 +40,9 @@ public class BooksController {
 		return new ResponseEntity<>(response,HttpStatus.OK);
 	}
 	@PostMapping("/get-all-books")
-	public ResponseEntity<ApiResponse<List<BooksResponse>>> getAllBooks(@RequestBody FiltersRequest request){
-		List<BooksResponse> res=booksService.getAllBooks(request);
-		ApiResponse<List<BooksResponse>> response=ApiResponse.success(res);
+	public ResponseEntity<ApiResponse<PagedResponse<BooksResponse>>> getAllBooks(@RequestBody FiltersRequest request){
+		PagedResponse<BooksResponse> res=booksService.getAllBooks(request);
+		ApiResponse<PagedResponse<BooksResponse>> response=ApiResponse.success(res);
 		return new ResponseEntity<>(response,HttpStatus.OK);
 	}
 	

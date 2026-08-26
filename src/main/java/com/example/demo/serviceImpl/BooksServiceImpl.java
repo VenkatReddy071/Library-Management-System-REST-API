@@ -3,6 +3,7 @@ package com.example.demo.serviceImpl;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import com.example.demo.repositry.BooksRepositry;
 import com.example.demo.request.CreateBookRequest;
 import com.example.demo.request.FiltersRequest;
 import com.example.demo.response.BooksResponse;
+import com.example.demo.response.PagedResponse;
 import com.example.demo.response.Response;
 import com.example.demo.service.BooksService;
 import com.example.demo.utils.ReusableMethods;
@@ -28,6 +30,8 @@ public class BooksServiceImpl implements BooksService{
 	@Autowired
 	private ReusableMethods methods;
 	
+	private static final Set<String> FILTER_FILEDS=Set.of("bookName","author");
+	private static final Set<String> SORT_FILEDS=Set.of("bookName");
 	@Override
 	public Response createBook(CreateBookRequest bookRequest) {
 		Optional<BookEntity> findBookExistWithAuthorAndBookName=booksRepositry.findByBookNameAndAuthor(bookRequest.getBookName(), bookRequest.getAuthor());
@@ -60,9 +64,10 @@ public class BooksServiceImpl implements BooksService{
 		return methods.mapResponseBook(bookEntity);
 	}
 	@Override
-	public List<BooksResponse> getAllBooks(FiltersRequest request) {
-		List<BookEntity> books=booksRepositry.findAll();
-		return books.stream().map(methods::mapResponseBook).toList();
+	public PagedResponse<BooksResponse> getAllBooks(FiltersRequest request) {
+		 return methods.getPagedResults(
+	                booksRepositry, request, FILTER_FILEDS, FILTER_FILEDS, SORT_FILEDS, methods::mapResponseBook
+	        );
 	}
 	@Override
 	public Response updateBookById(CreateBookRequest request, Integer bookId) {

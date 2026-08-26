@@ -1,12 +1,27 @@
 package com.example.demo.utils;
 
+
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+
+import org.apache.juli.logging.Log;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Controller;
 
 import com.example.demo.entity.BookEntity;
 import com.example.demo.entity.MemberEntity;
+import com.example.demo.request.FiltersRequest;
 import com.example.demo.response.BooksResponse;
 import com.example.demo.response.MembersResponse;
+import com.example.demo.response.PagedResponse;
 import com.example.demo.response.Response;
+
 
 @Controller
 public class ReusableMethods {
@@ -39,5 +54,22 @@ public class ReusableMethods {
 		res.setId(request.getId());
 		res.setTotalCopies(request.getTotalCopies());
 		return res;
+	}
+	
+	public <T,R> PagedResponse<R> getPagedResults(JpaSpecificationExecutor<T>repositry,FiltersRequest request,Set<String>allowedFilterFileds,Set<String>allowSearchFileds,Set<String>allowSortFileds,Function<T,R>mapper){
+		
+		String sortBy=allowSortFileds.contains(request.getSortBy())?request.getSortBy():"id";
+		Sort sort ="desc".equalsIgnoreCase(request.getSortDirection())? Sort.by(sortBy).descending() :Sort.by(sortBy).ascending();
+		
+		Pageable pageable=PageRequest.of(request.getPage(), request.getSize(), sort);
+		
+		Specification<T>spec=Specification.where(GenericSpecification.<T>specificationWithFilters(request.getFilers(), allowedFilterFileds)).and(GenericSpecification.specificationWithSearch(request.getSearch(), allowSearchFileds));
+		
+		Page<T> pageData=repositry.findAll(spec, pageable);
+		
+		List<R>content=pageData.getContent().stream().map(mapper).toList();
+		
+		return new PagedResponse<>(content,pageData.getNumber(),pageData.getSize(),pageData.getTotalElements(),pageData.getTotalPages(),pageData.isLast());
+		
 	}
 }
